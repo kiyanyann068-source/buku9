@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E-Book Plagiarisme | Kirana Bila</title>
+  <meta name="description" content="E-book tentang plagiarisme, pencegahan, dan budaya kejujuran akademik.">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --navy:#14243a; --gold:#c9a86a; --paper:#fffdf8; }
+    * { box-sizing:border-box; }
+    body {
+      min-height:100vh; margin:0; font-family:'Poppins',sans-serif;
+      background:radial-gradient(circle at top,#334b68 0,#17283e 48%,#0c1726 100%);
+      color:#243247;
+    }
+    .site-header { color:#fff; text-align:center; padding:28px 15px 12px; }
+    .site-header .eyebrow { color:#e0c58f; letter-spacing:3px; font-size:.72rem; text-transform:uppercase; }
+    .site-header h1 { font-family:'Playfair Display',serif; font-size:clamp(1.5rem,4vw,2.2rem); margin:8px 0; }
+    .site-header p { color:#d5deea; font-size:.88rem; margin:0; }
+    .reader-wrap { width:min(1000px,96vw); margin:18px auto 28px; }
+    .reader-toolbar {
+      display:flex; justify-content:space-between; align-items:center; gap:12px;
+      color:#fff; margin:0 auto 12px; flex-wrap:wrap;
+    }
+    .reader-toolbar .btn { border-radius:30px; padding:8px 18px; font-size:.85rem; }
+    .page-counter { color:#e5d2aa; font-size:.85rem; min-width:110px; text-align:center; }
+    .book-stage { perspective:1800px; width:100%; height:min(690px,76vh); min-height:540px; position:relative; }
+    .book {
+      position:relative; width:100%; height:100%; transform-style:preserve-3d;
+      filter:drop-shadow(0 24px 28px rgba(0,0,0,.35));
+    }
+    .page {
+      position:absolute; inset:0; background:var(--paper); border-radius:5px 13px 13px 5px;
+      transform-origin:left center; transform-style:preserve-3d;
+      transition:transform .85s cubic-bezier(.2,.65,.25,1);
+      overflow:hidden; backface-visibility:hidden;
+      border-left:7px solid #e6dfd0;
+    }
+    .page::after {
+      content:""; position:absolute; top:0; bottom:0; left:8px; width:1px;
+      background:rgba(110,90,60,.12);
+    }
+    .page.flipped { transform:rotateY(-180deg); }
+    .page-inner {
+      height:100%; overflow-y:auto; padding:clamp(25px,5vw,58px);
+      scrollbar-width:thin; scrollbar-color:#c9b98f transparent;
+    }
+    .page-inner h2 {
+      font-family:'Playfair Display',serif; color:var(--navy);
+      font-size:clamp(1.45rem,3vw,2rem); margin-bottom:22px;
+      border-bottom:2px solid var(--gold); padding-bottom:12px;
+    }
+    .page-inner h3 { color:#263d59; font-size:1.05rem; font-weight:600; margin-top:22px; }
+    .page-inner p, .page-inner li { font-size:.91rem; line-height:1.85; text-align:justify; }
+    .page-inner li { margin-bottom:7px; }
+    .cover-page {
+      background:linear-gradient(145deg,#14243a 0%,#203b59 62%,#0e1b2b 100%);
+      color:#fff; display:flex; align-items:center; justify-content:center; text-align:center;
+      position:relative; overflow:hidden;
+    }
+    .cover-page:before,.cover-page:after {
+      content:""; position:absolute; width:300px; height:300px; border:1px solid rgba(201,168,106,.35);
+      border-radius:50%;
+    }
+    .cover-page:before { top:-150px; right:-90px; }
+    .cover-page:after { bottom:-190px; left:-100px; width:390px; height:390px; }
+    .cover-content { position:relative; z-index:1; max-width:650px; }
+    .cover-kicker { color:#e4c98f; letter-spacing:4px; text-transform:uppercase; font-size:.75rem; }
+    .cover-title { font-family:'Playfair Display',serif; font-size:clamp(2.3rem,7vw,4.8rem); line-height:1.08; margin:25px 0 18px; }
+    .cover-subtitle { color:#d9e2ed; line-height:1.7; max-width:500px; margin:auto; }
+    .cover-line { width:80px; height:3px; background:var(--gold); margin:28px auto; }
+    .cover-author { letter-spacing:1px; font-size:.95rem; }
+    .chapter-tag { color:#9b7b43; font-size:.75rem; font-weight:600; letter-spacing:2px; text-transform:uppercase; }
+    .quote {
+      background:#f4efe4; border-left:4px solid var(--gold); padding:16px 20px;
+      margin:20px 0; color:#46556a; font-style:italic; line-height:1.8;
+    }
+    .page-number { position:absolute; bottom:17px; right:28px; color:#9a927f; font-size:.72rem; }
+    .toc-list { list-style:none; padding:0; }
+    .toc-list li { padding:10px 0; border-bottom:1px solid #eee7da; display:flex; gap:14px; }
+    .toc-list span { color:#a88951; font-weight:600; min-width:32px; }
+    .book-footer {
+      color:#dbe3ed; text-align:center; font-size:.8rem; padding:4px 12px 22px;
+    }
+    .book-footer a { color:#e4c98f; text-decoration:none; }
+    .mobile-hint { color:#cbd5e1; font-size:.75rem; text-align:center; margin-top:10px; }
+    @media(max-width:600px) {
+      .book-stage { height:75vh; min-height:510px; }
+      .page-inner { padding:26px 23px 42px; }
+      .page-inner p,.page-inner li { font-size:.82rem; }
+      .reader-toolbar { justify-content:center; }
+      .reader-toolbar .btn { padding:7px 14px; }
+    }
+    @media(prefers-reduced-motion:reduce) { .page { transition:none; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="eyebrow">Digital Book • Pendidikan</div>
+    <h1>Ruang Baca Digital</h1>
+    <p>Baca, pahami, dan bangun budaya kejujuran akademik.</p>
+  </header>
+
+  <main class="reader-wrap">
+    <div class="reader-toolbar">
+      <button class="btn btn-outline-light" id="prevBtn" type="button" aria-label="Halaman sebelumnya">← Sebelumnya</button>
+      <div class="page-counter" id="pageCounter" aria-live="polite">Halaman 1 dari 9</div>
+      <button class="btn btn-warning" id="nextBtn" type="button">Berikutnya →</button>
+    </div>
+
+    <div class="book-stage">
+      <div class="book" id="book">
+        <!-- Sampul -->
+        <section class="page" aria-label="Sampul e-book" style="z-index:9">
+          <div class="page-inner cover-page">
+            <div class="cover-content">
+              <div class="cover-kicker">E-Book Edukasi</div>
+              <h1 class="cover-title">PLAGIARISME</h1>
+              <p class="cover-subtitle">Memahami, Mencegah, dan Membangun Budaya Kejujuran Akademik</p>
+              <div class="cover-line"></div>
+              <p class="cover-author">Disusun oleh<br><strong>Kirana Bila</strong></p>
+              <p class="small mt-4 text-white-50">2026</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Kata Pengantar -->
+        <section class="page" aria-label="Kata pengantar" style="z-index:8">
+          <div class="page-inner">
+            <div class="chapter-tag">Pengantar</div>
+            <h2>Kata Pengantar</h2>
+            <p>Puji syukur ke hadirat Tuhan Yang Maha Esa karena atas rahmat dan karunia-Nya, e-book berjudul <em>“Plagiarisme: Memahami, Mencegah, dan Membangun Budaya Kejujuran Akademik”</em> ini dapat disusun.</p>
+            <p>E-book ini membahas pengertian plagiarisme, bentuk-bentuknya, penyebab, dampak, serta cara mencegahnya. Topik ini penting untuk dipahami oleh pelajar, mahasiswa, dan masyarakat karena perkembangan teknologi digital membuat informasi semakin mudah diperoleh dan digunakan.</p>
+            <p>Melalui e-book ini, pembaca diharapkan mampu menghargai karya orang lain, mencantumkan sumber dengan benar, dan menghasilkan karya berdasarkan pemikiran sendiri. Penulis menyadari bahwa e-book ini masih memiliki kekurangan. Oleh karena itu, kritik dan saran yang membangun sangat diharapkan.</p>
+            <p>Semoga e-book ini bermanfaat dan dapat meningkatkan kesadaran tentang pentingnya kejujuran dalam dunia pendidikan.</p>
+            <p class="text-end mt-4"><strong>Penulis</strong><br>Kirana Bila</p>
+          </div>
+        </section>
+
+        <!-- Daftar Isi -->
+        <section class="page" aria-label="Daftar isi" style="z-index:7">
+          <div class="page-inner">
+            <div class="chapter-tag">Panduan Membaca</div>
+            <h2>Daftar Isi</h2>
+            <ul class="toc-list">
+              <li><span>01</span> Bab I — Pendahuluan</li>
+              <li><span>02</span> Bab II — Bentuk dan Penyebab Plagiarisme</li>
+              <li><span>03</span> Bab III — Dampak dan Konsekuensi</li>
+              <li><span>04</span> Bab IV — Cara Mencegah Plagiarisme</li>
+              <li><span>05</span> Bab V — Teknologi, AI, dan Budaya Antiplagiarisme</li>
+              <li><span>06</span> Daftar Pustaka</li>
+            </ul>
+            <div class="quote">“Kejujuran akademik bukan hanya tentang menghindari hukuman, tetapi tentang menghargai pengetahuan dan proses berpikir.”</div>
+          </div>
+        </section>
+
+        <!-- Bab I -->
+        <section class="page" aria-label="Bab satu" style="z-index:6">
+          <div class="page-inner">
+            <div class="chapter-tag">Bab I</div>
+            <h2>Pendahuluan</h2>
+            <h3>1.1 Pengertian Plagiarisme</h3>
+            <p>Plagiarisme adalah tindakan mengambil atau menggunakan ide, tulisan, data, gambar, maupun karya orang lain tanpa memberikan pengakuan atau mencantumkan sumber yang semestinya. Tindakan ini membuat karya orang lain seolah-olah merupakan hasil pemikiran sendiri.</p>
+            <h3>1.2 Perkembangan Plagiarisme</h3>
+            <p>Perkembangan internet dan teknologi digital membuat informasi dapat ditemukan dengan cepat. Kemudahan ini membantu proses belajar, tetapi juga meningkatkan risiko menyalin tulisan dari situs web, jurnal, buku elektronik, maupun media sosial tanpa menyebutkan sumbernya.</p>
+            <h3>1.3 Mengapa Plagiarisme Perlu Dihindari?</h3>
+            <p>Plagiarisme perlu dihindari karena bertentangan dengan nilai kejujuran, tanggung jawab, dan penghargaan terhadap karya orang lain. Dalam pendidikan, proses belajar bukan hanya menghasilkan tugas, tetapi juga melatih kemampuan berpikir kritis, memahami informasi, dan menyampaikan gagasan secara mandiri.</p>
+            <h3>1.4 Tujuan Penulisan</h3>
+            <p>E-book ini bertujuan memberikan pemahaman mengenai plagiarisme, mengenali bentuk dan dampaknya, serta menjelaskan langkah praktis untuk mencegahnya dalam kegiatan belajar maupun pekerjaan.</p>
+          </div>
+        </section>
+
+        <!-- Bab II -->
+        <section class="page" aria-label="Bab dua" style="z-index:5">
+          <div class="page-inner">
+            <div class="chapter-tag">Bab II</div>
+            <h2>Bentuk dan Penyebab Plagiarisme</h2>
+            <h3>2.1 Bentuk-Bentuk Plagiarisme</h3>
+            <ul>
+              <li><strong>Plagiarisme langsung:</strong> menyalin kalimat atau paragraf secara persis tanpa tanda kutip dan sumber.</li>
+              <li><strong>Plagiarisme parafrasa:</strong> mengubah beberapa kata atau susunan kalimat, tetapi tetap menggunakan gagasan orang lain tanpa mencantumkan sumber.</li>
+              <li><strong>Plagiarisme ide:</strong> menggunakan gagasan, teori, atau temuan orang lain seolah-olah merupakan gagasan sendiri.</li>
+              <li><strong>Plagiarisme diri sendiri:</strong> menggunakan kembali karya yang pernah diserahkan atau diterbitkan tanpa menjelaskan bahwa karya tersebut pernah digunakan, ketika aturan tugas atau penerbit tidak mengizinkannya.</li>
+              <li><strong>Plagiarisme digital:</strong> mengambil tulisan, foto, desain, video, atau materi dari internet tanpa izin atau atribusi yang sesuai.</li>
+            </ul>
+            <h3>2.2 Penyebab Plagiarisme</h3>
+            <p>Plagiarisme dapat terjadi karena kurang memahami cara mengutip, keterbatasan waktu, kebiasaan menyalin, tekanan untuk memperoleh nilai tinggi, kurangnya keterampilan menulis, dan anggapan bahwa informasi di internet bebas digunakan tanpa mencantumkan sumber.</p>
+            <h3>2.3 Contoh Sederhana</h3>
+            <p>Seorang mahasiswa mengambil dua paragraf dari artikel internet lalu memasukkannya ke dalam makalah tanpa tanda kutip dan tanpa daftar pustaka. Walaupun artikel tersebut dapat diakses secara gratis, tindakan itu tetap termasuk plagiarisme karena sumbernya tidak diakui.</p>
+          </div>
+        </section>
+
+        <!-- Bab III -->
+        <section class="page" aria-label="Bab tiga" style="z-index:4">
+          <div class="page-inner">
+            <div class="chapter-tag">Bab III</div>
+            <h2>Dampak dan Konsekuensi</h2>
+            <h3>3.1 Dampak bagi Pelajar dan Mahasiswa</h3>
+            <p>Plagiarisme menghambat perkembangan kemampuan menulis, menganalisis, dan berpikir kritis. Pelajar atau mahasiswa menjadi kurang terbiasa mengolah informasi dan menyusun pendapat sendiri. Jika diketahui, tindakan tersebut juga dapat menurunkan kepercayaan dosen maupun institusi.</p>
+            <h3>3.2 Dampak bagi Dunia Pendidikan</h3>
+            <p>Plagiarisme merusak kualitas penilaian dan kredibilitas lembaga pendidikan. Nilai yang diperoleh tidak lagi mencerminkan kemampuan sebenarnya sehingga tujuan pembelajaran sulit tercapai.</p>
+            <h3>3.3 Dampak bagi Pencipta Karya</h3>
+            <p>Pencipta kehilangan pengakuan atas usaha dan kontribusinya. Penggunaan karya tanpa izin juga dapat menimbulkan persoalan terkait hak cipta, bergantung pada jenis karya, cara penggunaan, dan ketentuan hukum yang berlaku.</p>
+            <h3>3.4 Konsekuensi</h3>
+            <p>Sanksi akademik dapat berupa peringatan, kewajiban memperbaiki tugas, pengurangan nilai, pembatalan nilai, hingga tindakan disipliner sesuai peraturan institusi. Untuk pelanggaran hak cipta, konsekuensi hukum dapat berlaku sesuai peraturan perundang-undangan.</p>
+            <div class="quote">Mencegah plagiarisme lebih baik daripada menghadapi konsekuensi setelah melakukan pelanggaran.</div>
+          </div>
+        </section>
+
+        <!-- Bab IV -->
+        <section class="page" aria-label="Bab empat" style="z-index:3">
+          <div class="page-inner">
+            <div class="chapter-tag">Bab IV</div>
+            <h2>Cara Mencegah Plagiarisme</h2>
+            <h3>4.1 Mencantumkan Sumber</h3>
+            <p>Setiap kali menggunakan kutipan, data, teori, gambar, atau gagasan dari pihak lain, cantumkan sumber sesuai gaya sitasi yang diminta, misalnya APA, IEEE, atau gaya lain yang ditetapkan dosen maupun penerbit.</p>
+            <h3>4.2 Menggunakan Kutipan Langsung</h3>
+            <p>Jika mengambil kalimat persis dari sumber, gunakan tanda kutip untuk kutipan pendek atau format kutipan blok untuk kutipan panjang, lalu sertakan identitas sumber dan nomor halaman jika tersedia.</p>
+            <h3>4.3 Melakukan Parafrasa dengan Benar</h3>
+            <p>Baca dan pahami terlebih dahulu gagasan dari sumber. Setelah itu, tulis kembali dengan susunan dan pilihan kata sendiri tanpa mengubah makna. Parafrasa tetap harus disertai sitasi karena gagasannya berasal dari orang lain.</p>
+            <h3>4.4 Membuat Daftar Pustaka</h3>
+            <p>Catat informasi sumber sejak awal, seperti nama penulis, tahun terbit, judul, penerbit atau nama jurnal, serta tautan dan tanggal akses jika diperlukan. Pastikan setiap sumber yang dikutip tercantum dalam daftar pustaka.</p>
+            <h3>4.5 Memeriksa Kemiripan Teks</h3>
+            <p>Perangkat pemeriksa kemiripan dapat membantu menemukan bagian teks yang perlu ditinjau. Namun, persentase kemiripan bukan satu-satunya penentu plagiarisme. Hasilnya harus diperiksa secara cermat karena kutipan yang benar pun dapat terdeteksi mirip.</p>
+            <h3>4.6 Mengembangkan Pemikiran Sendiri</h3>
+            <p>Gunakan sumber sebagai bahan untuk memahami topik, bukan untuk menggantikan proses berpikir. Buat kerangka tulisan, bandingkan beberapa sumber, kemudian susun analisis dan kesimpulan sendiri.</p>
+          </div>
+        </section>
+
+        <!-- Bab V -->
+        <section class="page" aria-label="Bab lima" style="z-index:2">
+          <div class="page-inner">
+            <div class="chapter-tag">Bab V</div>
+            <h2>Teknologi, AI, dan Budaya Antiplagiarisme</h2>
+            <h3>5.1 Penggunaan Kecerdasan Buatan</h3>
+            <p>Teknologi kecerdasan buatan (AI) dapat membantu mencari ide, memahami materi, membuat kerangka, atau memperbaiki bahasa. Namun, penggunaannya harus mengikuti aturan dosen, sekolah, kampus, atau penerbit. Pengguna tetap bertanggung jawab memeriksa kebenaran informasi dan tidak boleh mengakui hasil yang bukan karyanya sendiri secara tidak jujur.</p>
+            <h3>5.2 Contoh Penerapan yang Bertanggung Jawab</h3>
+            <p>Mahasiswa menggunakan AI untuk meminta penjelasan awal tentang suatu konsep. Setelah itu, mahasiswa membaca buku dan artikel ilmiah yang relevan, memeriksa fakta, menyusun analisis sendiri, serta mengungkapkan penggunaan AI apabila diwajibkan oleh aturan tugas.</p>
+            <h3>5.3 Membangun Budaya Antiplagiarisme</h3>
+            <ul>
+              <li>Membiasakan kejujuran dalam setiap tugas.</li>
+              <li>Menghargai karya dan pendapat orang lain.</li>
+              <li>Mempelajari teknik kutipan dan penulisan daftar pustaka.</li>
+              <li>Mengatur waktu agar tidak terburu-buru menyelesaikan tugas.</li>
+              <li>Menggunakan teknologi secara bertanggung jawab.</li>
+              <li>Memeriksa kembali tulisan sebelum dikumpulkan atau diterbitkan.</li>
+            </ul>
+            <h3>5.4 Kesimpulan</h3>
+            <p>Plagiarisme merupakan tindakan menggunakan karya atau gagasan orang lain tanpa pengakuan yang semestinya. Tindakan ini dapat merugikan diri sendiri, pencipta karya, dan dunia pendidikan. Pencegahannya dapat dilakukan dengan memahami sumber, melakukan parafrasa secara benar, menggunakan kutipan, mencantumkan daftar pustaka, dan membangun kebiasaan berpikir mandiri.</p>
+            <h3>5.5 Saran</h3>
+            <p>Setiap pelajar dan mahasiswa hendaknya menjadikan kejujuran akademik sebagai kebiasaan. Pendidik dan institusi juga perlu memberikan arahan tentang sitasi, hak cipta, serta penggunaan teknologi agar kegiatan belajar berlangsung secara bertanggung jawab.</p>
+          </div>
+        </section>
+
+        <!-- Daftar Pustaka -->
+        <section class="page" aria-label="Daftar pustaka" style="z-index:1">
+          <div class="page-inner">
+            <div class="chapter-tag">Referensi</div>
+            <h2>Daftar Pustaka</h2>
+            <p>American Psychological Association. (2020). <em>Publication manual of the American Psychological Association</em> (7th ed.). American Psychological Association.</p>
+            <p>Fishman, T. (Ed.). (2012). <em>Creating a culture of academic integrity: The 2012 annual international conference proceedings</em>. International Center for Academic Integrity.</p>
+            <p>Pecorari, D. (2013). <em>Teaching to avoid plagiarism: How to promote good source use</em>. Open University Press.</p>
+            <p>Republik Indonesia. (2014). <em>Undang-Undang Nomor 28 Tahun 2014 tentang Hak Cipta</em>.</p>
+            <p>Republik Indonesia. (2010). <em>Peraturan Menteri Pendidikan Nasional Nomor 17 Tahun 2010 tentang Pencegahan dan Penanggulangan Plagiat di Perguruan Tinggi</em>.</p>
+            <div class="quote">Catatan: Sesuaikan daftar pustaka dan ketentuan hukum dengan pedoman terbaru yang berlaku di institusi atau wilayah masing-masing.</div>
+            <h3 class="mt-4">Tentang Penulis</h3>
+            <p><strong>Kirana Bila</strong> merupakan penyusun e-book ini. E-book disusun sebagai bahan bacaan edukatif untuk meningkatkan pemahaman mengenai plagiarisme dan pentingnya kejujuran akademik.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+    <p class="mobile-hint">Gunakan tombol Sebelumnya/Berikutnya untuk membalik halaman. Pada komputer, Anda juga dapat memakai tombol panah keyboard.</p>
+  </main>
+
+  <footer class="book-footer">
+    © 2026 <strong>Kirana Bila</strong> · <a href="https://www.kiranabila063.com" target="_blank" rel="noopener noreferrer">www.
